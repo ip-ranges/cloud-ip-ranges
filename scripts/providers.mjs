@@ -5,6 +5,8 @@
 // Providers are listed by category; the README follows this order.
 
 const UA = 'cloud-ip-ranges (+https://github.com/ip-ranges/cloud-ip-ranges)';
+// Microsoft's download page refuses non-browser clients.
+const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 
 export async function getText(url, { headers = {}, retries = 3 } = {}) {
   let lastError;
@@ -154,7 +156,7 @@ export const providers = [
       ];
       for (const page of pages) {
         try {
-          const html = await getText(page, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+          const html = await getText(page, { headers: { 'User-Agent': BROWSER_UA, Accept: 'text/html' } });
           const match = html.match(/https:\/\/download\.microsoft\.com\/download\/[^"'\s]+ServiceTags_Public_\d+\.json/);
           if (match) return parsers.azure(await getJson(match[0]));
         } catch { /* try the next page */ }

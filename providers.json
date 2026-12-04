@@ -15,6 +15,21 @@
     "last_checked": "2026-12-04"
   },
   {
+    "provider": "azure",
+    "name": "Microsoft Azure",
+    "category": "cloud",
+    "website": "https://azure.microsoft.com",
+    "source": "https://www.microsoft.com/en-us/download/details.aspx?id=56519",
+    "docs": "https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 49471,
+      "ipv6": 21339,
+      "ipv4_addresses": 65993265
+    },
+    "last_checked": "2026-12-04"
+  },
+  {
     "provider": "google-cloud",
     "name": "Google Cloud",
     "category": "cloud",
