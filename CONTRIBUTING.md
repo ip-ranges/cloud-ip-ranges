@@ -1,6 +1,11 @@
 # Contributing
 
-Thanks for helping. The most useful contributions are **new providers**, **bug reports about wrong or missing ranges**, and **recipes** for tools people use.
+Thanks for helping. This repo contains the **data**; it is rebuilt automatically every day from each provider's official feed. The most useful contributions are:
+
+- **Requesting a provider** that publishes its own IP list
+- **Reporting** wrong, missing or stale ranges
+- **Recipes** for tools people use (firewalls, web servers, cloud WAFs)
+- **Docs** improvements
 
 ## The one rule: official sources only
 
@@ -16,45 +21,14 @@ This keeps every file traceable to the company that owns the addresses.
 
 [Open a "Request a provider" issue](https://github.com/ip-ranges/cloud-ip-ranges/issues/new?template=new-provider.yml) with a link to the provider's official feed and the page that documents it.
 
-## Add a provider yourself
-
-1. In [scripts/providers.mjs](scripts/providers.mjs), add an entry in the right category section:
-
-   ```js
-   {
-     id: 'example',                       // folder and file name: lowercase, dashes
-     name: 'Example Cloud',
-     category: 'cloud',                   // cloud | cdn | hosting | saas
-     website: 'https://example.com',
-     description: 'One or two sentences: what these ranges are used for.',
-     source: 'https://example.com/ip-ranges.json',  // the feed itself
-     docs: 'https://example.com/docs/ip-ranges',    // the page that documents it
-     fetch: async () => parsers.lines(await getText('https://example.com/ips.txt')),
-   },
-   ```
-
-2. Reuse a parser if you can: `lines` (text), `ipArray` (JSON array), `geofeed` (CSV), `anyCidrs` (any JSON). Otherwise add one to `parsers` that returns `{ cidr, service, region }` rows.
-3. Add an offline test with a small sample of the real feed in [tests/parsers.test.mjs](tests/parsers.test.mjs).
-4. Run:
-
-   ```bash
-   node --test tests/
-   node scripts/update.mjs --only example
-   ```
-
-5. Open a pull request. Include the generated `providers/example/` folder or leave it to the daily job; both are fine.
-
-Everything else (the provider folder, its README, the category and combined files, the main README tables) is generated.
-
 ## Report a problem
 
-[Open a bug report](https://github.com/ip-ranges/cloud-ip-ranges/issues/new?template=bug.yml) if a range is missing, wrong, or a feed has been failing. Include the provider, the IP or CIDR, and a link to the provider's official feed or docs.
+[Open a bug report](https://github.com/ip-ranges/cloud-ip-ranges/issues/new?template=bug.yml) if a range is missing or wrong, or a provider shows ⚠️ for several days. Include the provider, the IP or CIDR, and a link to the provider's official feed or docs. Check the [changelog](CHANGELOG.md) first: a range that disappeared may have been removed by the provider.
 
-## Don't edit generated files by hand
+## Recipes and docs
 
-`providers/`, `categories/`, `all/`, `providers.json`, `changelog.json`, `CHANGELOG.md` and the tables in `README.md` are rebuilt by `scripts/update.mjs` every day. Change the script instead.
+Pull requests that improve the README text, FAQ or firewall recipes are welcome.
 
-## Style
+## Please don't edit generated files
 
-- Node.js 18+, ES modules, no dependencies.
-- Keep parsers small and pure (no network calls) so they can be tested offline.
+`providers/`, `categories/`, `all/`, `providers.json`, `changelog.json`, `CHANGELOG.md` and the provider tables in `README.md` are rebuilt every day, so manual edits would be overwritten. Open an issue instead.
