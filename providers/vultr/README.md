@@ -15,6 +15,7 @@ Vultr cloud compute ranges, from Vultr's official geofeed (published under its p
 | **IPv6 ranges** | 52 |
 | **IPv4 addresses** | 1,054,464 (overlaps counted once) |
 | **Regions** | 35 |
+| **Last checked** | 2026-12-04 |
 | **Last changed** | 2026-12-04 |
 | **Official source** | https://geofeed.constant.com/?json |
 | **Provider docs** | https://geofeed.constant.com/ |

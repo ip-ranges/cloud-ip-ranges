@@ -15,6 +15,7 @@ Datadog addresses by purpose: webhooks, synthetics, API, agents and more (US1 si
 | **IPv6 ranges** | 2 |
 | **IPv4 addresses** | 5,594 (overlaps counted once) |
 | **Services** | 11 |
+| **Last checked** | 2026-12-04 |
 | **Last changed** | 2026-12-04 |
 | **Official source** | https://ip-ranges.datadoghq.com/ |
 | **Provider docs** | https://docs.datadoghq.com/api/latest/ip-ranges/ |

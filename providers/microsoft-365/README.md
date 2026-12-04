@@ -15,6 +15,7 @@ Microsoft 365 (Exchange Online, SharePoint, Teams and more) addresses from the o
 | **IPv6 ranges** | 59 |
 | **IPv4 addresses** | 2,510,861 (overlaps counted once) |
 | **Services** | 4 |
+| **Last checked** | 2026-12-04 |
 | **Last changed** | 2026-12-04 |
 | **Official source** | https://endpoints.office.com/endpoints/worldwide |
 | **Provider docs** | https://learn.microsoft.com/en-us/microsoft-365/enterprise/microsoft-365-ip-web-service |

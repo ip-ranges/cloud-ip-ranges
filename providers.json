@@ -11,7 +11,8 @@
       "ipv4": 8007,
       "ipv6": 3538,
       "ipv4_addresses": 102113963
-    }
+    },
+    "last_checked": "2026-12-04"
   },
   {
     "provider": "fastly",
@@ -25,7 +26,8 @@
       "ipv4": 21,
       "ipv6": 3,
       "ipv4_addresses": 353280
-    }
+    },
+    "last_checked": "2026-12-04"
   },
   {
     "provider": "bunny",
@@ -39,7 +41,8 @@
       "ipv4": 607,
       "ipv6": 350,
       "ipv4_addresses": 607
-    }
+    },
+    "last_checked": "2026-12-04"
   },
   {
     "provider": "cachefly",
@@ -53,7 +56,8 @@
       "ipv4": 10,
       "ipv6": 0,
       "ipv4_addresses": 3082
-    }
+    },
+    "last_checked": "2026-12-04"
   },
   {
     "provider": "quic-cloud",
@@ -67,7 +71,8 @@
       "ipv4": 151,
       "ipv6": 0,
       "ipv4_addresses": 151
-    }
+    },
+    "last_checked": "2026-12-04"
   },
   {
     "provider": "linode",
@@ -81,7 +86,8 @@
       "ipv4": 5413,
       "ipv6": 98,
       "ipv4_addresses": 1393664
-    }
+    },
+    "last_checked": "2026-12-04"
   },
   {
     "provider": "vultr",
@@ -95,7 +101,8 @@
       "ipv4": 444,
       "ipv6": 52,
       "ipv4_addresses": 1054464
-    }
+    },
+    "last_checked": "2026-12-04"
   },
   {
     "provider": "microsoft-365",
@@ -109,7 +116,8 @@
       "ipv4": 33,
       "ipv6": 59,
       "ipv4_addresses": 2510861
-    }
+    },
+    "last_checked": "2026-12-04"
   },
   {
     "provider": "atlassian",
@@ -123,7 +131,8 @@
       "ipv4": 115,
       "ipv6": 60,
       "ipv4_addresses": 77619
-    }
+    },
+    "last_checked": "2026-12-04"
   },
   {
     "provider": "datadog",
@@ -137,7 +146,8 @@
       "ipv4": 146,
       "ipv6": 2,
       "ipv4_addresses": 5594
-    }
+    },
+    "last_checked": "2026-12-04"
   },
   {
     "provider": "telegram",
@@ -151,6 +161,7 @@
       "ipv4": 9,
       "ipv6": 5,
       "ipv4_addresses": 11008
-    }
+    },
+    "last_checked": "2026-12-04"
   }
 ]

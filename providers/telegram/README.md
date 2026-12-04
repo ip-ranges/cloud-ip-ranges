@@ -14,6 +14,7 @@ Telegram's server networks, including the addresses Telegram bot webhooks come f
 | **IPv4 ranges** | 9 |
 | **IPv6 ranges** | 5 |
 | **IPv4 addresses** | 11,008 (overlaps counted once) |
+| **Last checked** | 2026-12-04 |
 | **Last changed** | 2026-12-04 |
 | **Official source** | https://core.telegram.org/resources/cidr.txt |
 | **Provider docs** | https://core.telegram.org/resources/cidr.txt |

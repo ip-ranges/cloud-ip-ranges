@@ -16,6 +16,7 @@ The largest public cloud. The feed covers EC2, S3, CloudFront, Route 53 and ever
 | **IPv4 addresses** | 102,113,963 (overlaps counted once) |
 | **Services** | 27 |
 | **Regions** | 43 |
+| **Last checked** | 2026-12-04 |
 | **Last changed** | 2026-12-04 |
 | **Official source** | https://ip-ranges.amazonaws.com/ip-ranges.json |
 | **Provider docs** | https://docs.aws.amazon.com/vpc/latest/userguide/aws-ip-ranges.html |

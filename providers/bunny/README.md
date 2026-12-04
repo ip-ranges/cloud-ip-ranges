@@ -14,6 +14,7 @@ Bunny.net (BunnyCDN) edge server addresses. Requests to your origin through Bunn
 | **IPv4 ranges** | 607 |
 | **IPv6 ranges** | 350 |
 | **IPv4 addresses** | 607 (overlaps counted once) |
+| **Last checked** | 2026-12-04 |
 | **Last changed** | 2026-12-04 |
 | **Official source** | https://bunnycdn.com/api/system/edgeserverlist |
 | **Provider docs** | https://support.bunny.net/hc/en-us/articles/115003578911-How-to-detect-when-BunnyCDN-PoP-servers-are-accessing-your-backend |

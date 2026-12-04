@@ -14,6 +14,7 @@ CacheFly CDN addresses that fetch content from origin servers.
 | **IPv4 ranges** | 10 |
 | **IPv6 ranges** | 0 |
 | **IPv4 addresses** | 3,082 (overlaps counted once) |
+| **Last checked** | 2026-12-04 |
 | **Last changed** | 2026-12-04 |
 | **Official source** | https://cachefly.cachefly.net/ips/cdn.txt |
 | **Provider docs** | https://cachefly.cachefly.net/ips/cdn.txt |

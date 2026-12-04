@@ -14,6 +14,7 @@ Fastly's edge cloud and CDN. Requests to your origin through Fastly come from th
 | **IPv4 ranges** | 21 |
 | **IPv6 ranges** | 3 |
 | **IPv4 addresses** | 353,280 (overlaps counted once) |
+| **Last checked** | 2026-12-04 |
 | **Last changed** | 2026-12-04 |
 | **Official source** | https://api.fastly.com/public-ip-list |
 | **Provider docs** | https://www.fastly.com/documentation/reference/api/utils/public-ip-list/ |

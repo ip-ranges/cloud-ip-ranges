@@ -16,6 +16,7 @@ Atlassian cloud products (Jira, Confluence, Bitbucket and more), by product and 
 | **IPv4 addresses** | 77,619 (overlaps counted once) |
 | **Services** | 12 |
 | **Regions** | 16 |
+| **Last checked** | 2026-12-04 |
 | **Last changed** | 2026-12-04 |
 | **Official source** | https://ip-ranges.atlassian.com/ |
 | **Provider docs** | https://support.atlassian.com/organization-administration/docs/ip-addresses-and-domains-for-atlassian-cloud-products/ |

@@ -14,6 +14,7 @@ QUIC.cloud CDN node addresses (the CDN behind LiteSpeed Cache for WordPress).
 | **IPv4 ranges** | 151 |
 | **IPv6 ranges** | 0 |
 | **IPv4 addresses** | 151 (overlaps counted once) |
+| **Last checked** | 2026-12-04 |
 | **Last changed** | 2026-12-04 |
 | **Official source** | https://www.quic.cloud/ips?json |
 | **Provider docs** | https://docs.quic.cloud/ |

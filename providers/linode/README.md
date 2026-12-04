@@ -15,6 +15,7 @@ Linode (now Akamai Cloud) compute ranges, from Linode's official geofeed.
 | **IPv6 ranges** | 98 |
 | **IPv4 addresses** | 1,393,664 (overlaps counted once) |
 | **Regions** | 38 |
+| **Last checked** | 2026-12-04 |
 | **Last changed** | 2026-12-04 |
 | **Official source** | https://geoip.linode.com/ |
 | **Provider docs** | https://www.linode.com/docs/ |
