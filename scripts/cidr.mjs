@@ -85,6 +85,43 @@ export function compareParsed(a, b) {
   return a.prefix - b.prefix;
 }
 
+/**
+ * Merge CIDRs into the smallest list that covers exactly the same addresses.
+ * Overlapping and adjacent ranges are combined. Input: CIDR strings of one IP version.
+ */
+export function aggregate(cidrs) {
+  const parsed = cidrs.map(parseCidr).filter(Boolean);
+  if (!parsed.length) return [];
+  const version = parsed[0].version;
+  const bits = version === 4 ? 32 : 128;
+  parsed.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+
+  // 1. Merge into continuous spans.
+  const spans = [];
+  for (const { start, end } of parsed) {
+    const last = spans[spans.length - 1];
+    if (last && start <= last.end + 1n) {
+      if (end > last.end) last.end = end;
+    } else {
+      spans.push({ start, end });
+    }
+  }
+
+  // 2. Split each span into the fewest aligned CIDR blocks.
+  const out = [];
+  const fmt = version === 4 ? bigIntToIPv4 : bigIntToIPv6;
+  for (let { start, end } of spans) {
+    while (start <= end) {
+      let size = start === 0n ? bits : 0;
+      if (start !== 0n) while (size < bits && ((start >> BigInt(size)) & 1n) === 0n) size++;
+      while (size > 0 && start + (1n << BigInt(size)) - 1n > end) size--;
+      out.push(`${fmt(start)}/${bits - size}`);
+      start += 1n << BigInt(size);
+    }
+  }
+  return out;
+}
+
 export function contains(parsedCidr, parsedIp) {
   return parsedCidr.version === parsedIp.version
     && parsedIp.value >= parsedCidr.start

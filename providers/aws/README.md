@@ -3,14 +3,14 @@
 
 The largest public cloud. The feed covers EC2, S3, CloudFront, Route 53 and every other AWS service, by region.
 
-[← All providers](../../README.md#-providers)
+[← All providers](../../README.md#-providers) · [Cloud platforms](../../categories/cloud/) · [Changelog](../../CHANGELOG.md)
 
 ## At a glance
 
 | | |
 |---|---|
 | **Provider** | [Amazon Web Services](https://aws.amazon.com) |
-| **Type** | cloud |
+| **Category** | Cloud platforms |
 | **IPv4 ranges** | 8,007 |
 | **IPv6 ranges** | 3,538 |
 | **IPv4 addresses** | 102,113,963 (overlaps counted once) |
@@ -27,6 +27,7 @@ The largest public cloud. The feed covers EC2, S3, CloudFront, Route 53 and ever
 | [`aws.txt`](aws.txt) | Every range, IPv4 and IPv6, one CIDR per line | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/aws/aws.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/aws/aws.txt) |
 | [`aws-ipv4.txt`](aws-ipv4.txt) | IPv4 only | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/aws/aws-ipv4.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/aws/aws-ipv4.txt) |
 | [`aws-ipv6.txt`](aws-ipv6.txt) | IPv6 only | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/aws/aws-ipv6.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/aws/aws-ipv6.txt) |
+| [`aws-merged.txt`](aws-merged.txt) | Fewest CIDRs covering the same addresses: best for firewalls | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/aws/aws-merged.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/aws/aws-merged.txt) |
 | [`aws.json`](aws.json) | Every range with IP version, services and regions | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/aws/aws.json) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/aws/aws.json) |
 | [`aws.csv`](aws.csv) | The same as CSV | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/aws/aws.csv) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/aws/aws.csv) |
 
@@ -35,6 +36,10 @@ These links always point to the latest data.
 ```bash
 curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/aws/aws-ipv4.txt
 ```
+
+## Recent changes
+
+No changes recorded yet.
 
 ## Top services
 
@@ -92,7 +97,7 @@ The first 10 of 11,545 ranges:
 **nginx: allow only this provider**
 
 ```bash
-curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/aws/aws.txt | sed 's/.*/allow &;/' > /etc/nginx/aws-allow.conf
+curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/aws/aws-merged.txt | sed 's/.*/allow &;/' > /etc/nginx/aws-allow.conf
 ```
 
 ```nginx
@@ -111,13 +116,13 @@ iptables -I INPUT -m set --match-set aws-v4 src -j DROP
 **ufw: allow this provider on port 443**
 
 ```bash
-curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/aws/aws.txt | while read -r net; do ufw allow from "$net" to any port 443 proto tcp; done
+curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/aws/aws-merged.txt | while read -r net; do ufw allow from "$net" to any port 443 proto tcp; done
 ```
 
 **jq: only one service**
 
 ```bash
-curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/aws/aws.json | jq -r '.ranges[] | select(.services | index("AMAZON")) | .cidr'
+curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/aws/aws.json | jq -r '.ranges[] | select(.services | index("EC2")) | .cidr'
 ```
 
 ---

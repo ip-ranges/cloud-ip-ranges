@@ -3,14 +3,14 @@
 
 Fastly's edge cloud and CDN. Requests to your origin through Fastly come from these ranges.
 
-[← All providers](../../README.md#-providers)
+[← All providers](../../README.md#-providers) · [CDN & edge](../../categories/cdn/) · [Changelog](../../CHANGELOG.md)
 
 ## At a glance
 
 | | |
 |---|---|
 | **Provider** | [Fastly](https://www.fastly.com) |
-| **Type** | cdn |
+| **Category** | CDN & edge |
 | **IPv4 ranges** | 21 |
 | **IPv6 ranges** | 3 |
 | **IPv4 addresses** | 353,280 (overlaps counted once) |
@@ -25,6 +25,7 @@ Fastly's edge cloud and CDN. Requests to your origin through Fastly come from th
 | [`fastly.txt`](fastly.txt) | Every range, IPv4 and IPv6, one CIDR per line | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/fastly/fastly.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/fastly/fastly.txt) |
 | [`fastly-ipv4.txt`](fastly-ipv4.txt) | IPv4 only | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/fastly/fastly-ipv4.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/fastly/fastly-ipv4.txt) |
 | [`fastly-ipv6.txt`](fastly-ipv6.txt) | IPv6 only | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/fastly/fastly-ipv6.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/fastly/fastly-ipv6.txt) |
+| [`fastly-merged.txt`](fastly-merged.txt) | Fewest CIDRs covering the same addresses: best for firewalls | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/fastly/fastly-merged.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/fastly/fastly-merged.txt) |
 | [`fastly.json`](fastly.json) | Every range with IP version, services and regions | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/fastly/fastly.json) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/fastly/fastly.json) |
 | [`fastly.csv`](fastly.csv) | The same as CSV | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/fastly/fastly.csv) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/fastly/fastly.csv) |
 
@@ -33,6 +34,10 @@ These links always point to the latest data.
 ```bash
 curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/fastly/fastly-ipv4.txt
 ```
+
+## Recent changes
+
+No changes recorded yet.
 
 ## Sample
 
@@ -56,7 +61,7 @@ The first 10 of 24 ranges:
 **nginx: allow only this provider**
 
 ```bash
-curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/fastly/fastly.txt | sed 's/.*/allow &;/' > /etc/nginx/fastly-allow.conf
+curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/fastly/fastly-merged.txt | sed 's/.*/allow &;/' > /etc/nginx/fastly-allow.conf
 ```
 
 ```nginx
@@ -75,7 +80,7 @@ iptables -I INPUT -m set --match-set fastly-v4 src -j DROP
 **ufw: allow this provider on port 443**
 
 ```bash
-curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/fastly/fastly.txt | while read -r net; do ufw allow from "$net" to any port 443 proto tcp; done
+curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/fastly/fastly-merged.txt | while read -r net; do ufw allow from "$net" to any port 443 proto tcp; done
 ```
 
 ---

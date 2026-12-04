@@ -1,0 +1,24 @@
+name: 🐞 Wrong, missing or stale ranges
+description: A range is wrong or missing, a provider stopped updating, or a file looks broken
+title: 'Bug: '
+labels: ['bug']
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Provider
+      placeholder: aws
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong?
+      description: The IP or CIDR, the file you used, what you expected and what you got.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Proof
+      description: A link to the provider's official feed or docs that shows the correct data.

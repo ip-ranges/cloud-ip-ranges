@@ -3,14 +3,14 @@
 
 Vultr cloud compute ranges, from Vultr's official geofeed (published under its parent company, Constant).
 
-[← All providers](../../README.md#-providers)
+[← All providers](../../README.md#-providers) · [Hosting & VPS](../../categories/hosting/) · [Changelog](../../CHANGELOG.md)
 
 ## At a glance
 
 | | |
 |---|---|
 | **Provider** | [Vultr](https://www.vultr.com) |
-| **Type** | hosting |
+| **Category** | Hosting & VPS |
 | **IPv4 ranges** | 444 |
 | **IPv6 ranges** | 52 |
 | **IPv4 addresses** | 1,054,464 (overlaps counted once) |
@@ -26,6 +26,7 @@ Vultr cloud compute ranges, from Vultr's official geofeed (published under its p
 | [`vultr.txt`](vultr.txt) | Every range, IPv4 and IPv6, one CIDR per line | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/vultr/vultr.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/vultr/vultr.txt) |
 | [`vultr-ipv4.txt`](vultr-ipv4.txt) | IPv4 only | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/vultr/vultr-ipv4.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/vultr/vultr-ipv4.txt) |
 | [`vultr-ipv6.txt`](vultr-ipv6.txt) | IPv6 only | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/vultr/vultr-ipv6.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/vultr/vultr-ipv6.txt) |
+| [`vultr-merged.txt`](vultr-merged.txt) | Fewest CIDRs covering the same addresses: best for firewalls | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/vultr/vultr-merged.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/vultr/vultr-merged.txt) |
 | [`vultr.json`](vultr.json) | Every range with IP version, services and regions | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/vultr/vultr.json) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/vultr/vultr.json) |
 | [`vultr.csv`](vultr.csv) | The same as CSV | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/vultr/vultr.csv) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/vultr/vultr.csv) |
 
@@ -34,6 +35,10 @@ These links always point to the latest data.
 ```bash
 curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/vultr/vultr-ipv4.txt
 ```
+
+## Recent changes
+
+No changes recorded yet.
 
 ## Top regions
 
@@ -74,7 +79,7 @@ The first 10 of 496 ranges:
 **nginx: allow only this provider**
 
 ```bash
-curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/vultr/vultr.txt | sed 's/.*/allow &;/' > /etc/nginx/vultr-allow.conf
+curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/vultr/vultr-merged.txt | sed 's/.*/allow &;/' > /etc/nginx/vultr-allow.conf
 ```
 
 ```nginx
@@ -93,7 +98,7 @@ iptables -I INPUT -m set --match-set vultr-v4 src -j DROP
 **ufw: allow this provider on port 443**
 
 ```bash
-curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/vultr/vultr.txt | while read -r net; do ufw allow from "$net" to any port 443 proto tcp; done
+curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/vultr/vultr-merged.txt | while read -r net; do ufw allow from "$net" to any port 443 proto tcp; done
 ```
 
 **jq: only one region**

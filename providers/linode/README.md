@@ -3,14 +3,14 @@
 
 Linode (now Akamai Cloud) compute ranges, from Linode's official geofeed.
 
-[← All providers](../../README.md#-providers)
+[← All providers](../../README.md#-providers) · [Hosting & VPS](../../categories/hosting/) · [Changelog](../../CHANGELOG.md)
 
 ## At a glance
 
 | | |
 |---|---|
 | **Provider** | [Linode (Akamai Cloud)](https://www.linode.com) |
-| **Type** | hosting |
+| **Category** | Hosting & VPS |
 | **IPv4 ranges** | 5,413 |
 | **IPv6 ranges** | 98 |
 | **IPv4 addresses** | 1,393,664 (overlaps counted once) |
@@ -26,6 +26,7 @@ Linode (now Akamai Cloud) compute ranges, from Linode's official geofeed.
 | [`linode.txt`](linode.txt) | Every range, IPv4 and IPv6, one CIDR per line | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/linode/linode.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/linode/linode.txt) |
 | [`linode-ipv4.txt`](linode-ipv4.txt) | IPv4 only | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/linode/linode-ipv4.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/linode/linode-ipv4.txt) |
 | [`linode-ipv6.txt`](linode-ipv6.txt) | IPv6 only | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/linode/linode-ipv6.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/linode/linode-ipv6.txt) |
+| [`linode-merged.txt`](linode-merged.txt) | Fewest CIDRs covering the same addresses: best for firewalls | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/linode/linode-merged.txt) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/linode/linode-merged.txt) |
 | [`linode.json`](linode.json) | Every range with IP version, services and regions | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/linode/linode.json) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/linode/linode.json) |
 | [`linode.csv`](linode.csv) | The same as CSV | [raw](https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/linode/linode.csv) · [CDN](https://cdn.jsdelivr.net/gh/ip-ranges/cloud-ip-ranges@main/providers/linode/linode.csv) |
 
@@ -34,6 +35,10 @@ These links always point to the latest data.
 ```bash
 curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/linode/linode-ipv4.txt
 ```
+
+## Recent changes
+
+No changes recorded yet.
 
 ## Top regions
 
@@ -74,7 +79,7 @@ The first 10 of 5,511 ranges:
 **nginx: allow only this provider**
 
 ```bash
-curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/linode/linode.txt | sed 's/.*/allow &;/' > /etc/nginx/linode-allow.conf
+curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/linode/linode-merged.txt | sed 's/.*/allow &;/' > /etc/nginx/linode-allow.conf
 ```
 
 ```nginx
@@ -93,7 +98,7 @@ iptables -I INPUT -m set --match-set linode-v4 src -j DROP
 **ufw: allow this provider on port 443**
 
 ```bash
-curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/linode/linode.txt | while read -r net; do ufw allow from "$net" to any port 443 proto tcp; done
+curl -s https://raw.githubusercontent.com/ip-ranges/cloud-ip-ranges/main/providers/linode/linode-merged.txt | while read -r net; do ufw allow from "$net" to any port 443 proto tcp; done
 ```
 
 **jq: only one region**

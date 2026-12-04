@@ -1,29 +1,33 @@
 #!/usr/bin/env node
 // Fetch every provider's official feed and write, for each provider:
-//   providers/<id>/README.md        details, stats, downloads and examples
-//   providers/<id>/<id>.txt         every CIDR (IPv4 + IPv6), one per line
-//   providers/<id>/<id>-ipv4.txt    IPv4 only
-//   providers/<id>/<id>-ipv6.txt    IPv6 only
-//   providers/<id>/<id>.json        every range with services and regions
-//   providers/<id>/<id>.csv         the same as CSV
-// plus all/ (every provider combined, same files), providers.json (index),
-// and the provider table in README.md.
+//   providers/<id>/README.md         details, stats, recent changes, downloads, examples
+//   providers/<id>/<id>.txt          every CIDR (IPv4 + IPv6), one per line
+//   providers/<id>/<id>-ipv4.txt     IPv4 only
+//   providers/<id>/<id>-ipv6.txt     IPv6 only
+//   providers/<id>/<id>-merged.txt   fewest CIDRs covering the same addresses (for firewalls)
+//   providers/<id>/<id>.json         every range with services and regions
+//   providers/<id>/<id>.csv          the same as CSV
+// plus categories/<category>/ and all/ (same files, combined), providers.json (index),
+// changelog.json + CHANGELOG.md, and the provider tables in README.md.
 //
 // Usage: node scripts/update.mjs [--only aws,cloudflare]
+// Env:   ALLOW_SHRINK=1 accepts a feed that lost more than half its ranges.
 // No dependencies. Node.js 18 or newer.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { providers } from './providers.mjs';
-import { compareParsed, parseCidr } from './cidr.mjs';
+import { categories, providers } from './providers.mjs';
+import { aggregate, compareParsed, parseCidr } from './cidr.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PROVIDERS_DIR = join(ROOT, 'providers');
-const ALL_DIR = join(ROOT, 'all');
 const REPO = 'ip-ranges/cloud-ip-ranges';
 const RAW = `https://raw.githubusercontent.com/${REPO}/main`;
 const CDN = `https://cdn.jsdelivr.net/gh/${REPO}@main`;
+const MIN_RATIO = 0.5;          // sanity guard: reject a feed that suddenly loses more than half its ranges
+const CHANGELOG_KEEP = 1000;    // entries kept in changelog.json
+const CHANGELOG_CIDRS = 25;     // CIDRs listed per entry (counts are always complete)
 const today = new Date().toISOString().slice(0, 10);
 
 const onlyArg = process.argv.find((a) => a.startsWith('--only'));
@@ -81,29 +85,31 @@ export function buildRanges(rows) {
 
 /** Unique IPv4 addresses covered, counting overlapping ranges once. */
 export function uniqueIPv4Addresses(ranges) {
-  const spans = ranges
-    .filter((r) => r.ip_version === 4)
-    .map((r) => parseCidr(r.cidr))
-    .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
-  let total = 0n;
-  let curStart = null;
-  let curEnd = null;
-  for (const { start, end } of spans) {
-    if (curEnd === null || start > curEnd + 1n) {
-      if (curEnd !== null) total += curEnd - curStart + 1n;
-      curStart = start;
-      curEnd = end;
-    } else if (end > curEnd) {
-      curEnd = end;
-    }
+  return aggregate(ranges.filter((r) => r.ip_version === 4).map((r) => r.cidr))
+    .reduce((sum, c) => sum + 2 ** (32 - Number(c.split('/')[1])), 0);
+}
+
+/** Reject a feed that suddenly lost most of its ranges (usually a broken or partial response). */
+export function checkShrink(previousCount, newCount, allow = process.env.ALLOW_SHRINK === '1') {
+  if (allow || !previousCount) return;
+  if (newCount < previousCount * MIN_RATIO) {
+    throw new Error(`ranges dropped from ${previousCount} to ${newCount}; looks broken (set ALLOW_SHRINK=1 to accept)`);
   }
-  if (curEnd !== null) total += curEnd - curStart + 1n;
-  return Number(total);
+}
+
+/** Ranges added and removed between two versions of a provider. */
+export function diffRanges(previous = [], next = []) {
+  const before = new Set(previous.map((r) => r.cidr));
+  const after = new Set(next.map((r) => r.cidr));
+  return {
+    added: next.map((r) => r.cidr).filter((c) => !before.has(c)),
+    removed: previous.map((r) => r.cidr).filter((c) => !after.has(c)),
+  };
 }
 
 const stats = (ranges) => ({
-  ipv4: ranges.filter((r) => r.ip_version === 4).length,
-  ipv6: ranges.filter((r) => r.ip_version === 6).length,
+  ipv4: new Set(ranges.filter((r) => r.ip_version === 4).map((r) => r.cidr)).size,
+  ipv6: new Set(ranges.filter((r) => r.ip_version === 6).map((r) => r.cidr)).size,
   ipv4_addresses: uniqueIPv4Addresses(ranges),
 });
 
@@ -115,11 +121,11 @@ function topValues(ranges, key, limit = 10) {
 }
 
 async function writeFiles(dir, base, meta, ranges, { withProvider = false } = {}) {
-  const list = (version) => ranges.filter((r) => !version || r.ip_version === version).map((r) => r.cidr);
-  const uniq = (arr) => [...new Set(arr)];
-  await write(join(dir, `${base}.txt`), txt(uniq(list())));
-  await write(join(dir, `${base}-ipv4.txt`), txt(uniq(list(4))));
-  await write(join(dir, `${base}-ipv6.txt`), txt(uniq(list(6))));
+  const list = (version) => [...new Set(ranges.filter((r) => !version || r.ip_version === version).map((r) => r.cidr))];
+  await write(join(dir, `${base}.txt`), txt(list()));
+  await write(join(dir, `${base}-ipv4.txt`), txt(list(4)));
+  await write(join(dir, `${base}-ipv6.txt`), txt(list(6)));
+  await write(join(dir, `${base}-merged.txt`), txt([...aggregate(list(4)), ...aggregate(list(6))]));
   await write(join(dir, `${base}.json`), jsonWithRangesPerLine(meta, ranges));
   const header = withProvider ? 'cidr,ip_version,provider,services,regions' : 'cidr,ip_version,services,regions';
   const lines = ranges.map((r) => [
@@ -128,9 +134,54 @@ async function writeFiles(dir, base, meta, ranges, { withProvider = false } = {}
   await write(join(dir, `${base}.csv`), `${header}\n${lines.join('\n')}${lines.length ? '\n' : ''}`);
 }
 
+const fileList = (base) => [
+  [`${base}.txt`, 'Every range, IPv4 and IPv6, one CIDR per line'],
+  [`${base}-ipv4.txt`, 'IPv4 only'],
+  [`${base}-ipv6.txt`, 'IPv6 only'],
+  [`${base}-merged.txt`, 'Fewest CIDRs covering the same addresses: best for firewalls'],
+  [`${base}.json`, 'Every range with IP version, services and regions'],
+  [`${base}.csv`, 'The same as CSV'],
+];
+
+// ---------------------------------------------------------------- changelog
+
+function recordChange(changelog, provider, { added, removed }) {
+  if (!added.length && !removed.length) return;
+  let entry = changelog.find((e) => e.date === today && e.provider === provider);
+  if (!entry) {
+    entry = { date: today, provider, added: 0, removed: 0, added_cidrs: [], removed_cidrs: [] };
+    changelog.unshift(entry);
+  }
+  entry.added += added.length;
+  entry.removed += removed.length;
+  entry.added_cidrs = [...entry.added_cidrs, ...added].slice(0, CHANGELOG_CIDRS);
+  entry.removed_cidrs = [...entry.removed_cidrs, ...removed].slice(0, CHANGELOG_CIDRS);
+}
+
+function changelogMarkdown(changelog, names) {
+  const dates = [...new Set(changelog.map((e) => e.date))].slice(0, 60);
+  const lines = [
+    '<!-- Generated by scripts/update.mjs. Do not edit by hand. -->',
+    '# Changelog',
+    '',
+    'Ranges added (+) and removed (−) per provider, newest first. The last 60 days with changes are shown;',
+    'the full history with example CIDRs is in [`changelog.json`](changelog.json).',
+    '',
+  ];
+  for (const date of dates) {
+    lines.push(`## ${date}`, '', '| Provider | Added | Removed |', '|---|---:|---:|');
+    for (const e of changelog.filter((x) => x.date === date)) {
+      lines.push(`| [${names[e.provider] || e.provider}](providers/${e.provider}/README.md) | +${num(e.added)} | −${num(e.removed)} |`);
+    }
+    lines.push('');
+  }
+  if (!dates.length) lines.push('_No changes recorded yet._', '');
+  return lines.join('\n');
+}
+
 // ---------------------------------------------------------------- provider README
 
-function providerReadme(p, meta, ranges) {
+function providerReadme(p, meta, ranges, changes) {
   const id = p.id;
   const path = `providers/${id}`;
   const services = topValues(ranges, 'services');
@@ -138,13 +189,6 @@ function providerReadme(p, meta, ranges) {
   const sample = ranges.slice(0, 10);
   const hasServices = services.total > 0;
   const hasRegions = regions.total > 0;
-  const files = [
-    [`${id}.txt`, 'Every range, IPv4 and IPv6, one CIDR per line'],
-    [`${id}-ipv4.txt`, 'IPv4 only'],
-    [`${id}-ipv6.txt`, 'IPv6 only'],
-    [`${id}.json`, 'Every range with IP version, services and regions'],
-    [`${id}.csv`, 'The same as CSV'],
-  ];
 
   const lines = [
     `<!-- Generated by scripts/update.mjs. Do not edit by hand. -->`,
@@ -152,14 +196,14 @@ function providerReadme(p, meta, ranges) {
     '',
     `${p.description}`,
     '',
-    `[← All providers](../../README.md#-providers)`,
+    `[← All providers](../../README.md#-providers) · [${categories[p.category]}](../../categories/${p.category}/) · [Changelog](../../CHANGELOG.md)`,
     '',
     '## At a glance',
     '',
     '| | |',
     '|---|---|',
     `| **Provider** | [${p.name}](${p.website}) |`,
-    `| **Type** | ${p.category} |`,
+    `| **Category** | ${categories[p.category]} |`,
     `| **IPv4 ranges** | ${num(meta.counts.ipv4)} |`,
     `| **IPv6 ranges** | ${num(meta.counts.ipv6)} |`,
     `| **IPv4 addresses** | ${num(meta.counts.ipv4_addresses)} (overlaps counted once) |`,
@@ -173,7 +217,7 @@ function providerReadme(p, meta, ranges) {
     '',
     '| File | Contents | Links |',
     '|---|---|---|',
-    ...files.map(([f, desc]) => `| [\`${f}\`](${f}) | ${desc} | [raw](${RAW}/${path}/${f}) · [CDN](${CDN}/${path}/${f}) |`),
+    ...fileList(id).map(([f, desc]) => `| [\`${f}\`](${f}) | ${desc} | [raw](${RAW}/${path}/${f}) · [CDN](${CDN}/${path}/${f}) |`),
     '',
     'These links always point to the latest data.',
     '',
@@ -181,7 +225,15 @@ function providerReadme(p, meta, ranges) {
     `curl -s ${RAW}/${path}/${id}-ipv4.txt`,
     '```',
     '',
+    '## Recent changes',
+    '',
   ];
+  if (changes.length) {
+    lines.push('| Date | Added | Removed |', '|---|---:|---:|',
+      ...changes.slice(0, 10).map((c) => `| ${c.date} | +${num(c.added)} | −${num(c.removed)} |`), '');
+  } else {
+    lines.push('No changes recorded yet.', '');
+  }
 
   if (hasServices) {
     lines.push('## Top services', '', '| Service | Ranges |', '|---|---:|',
@@ -208,7 +260,7 @@ function providerReadme(p, meta, ranges) {
     '**nginx: allow only this provider**',
     '',
     '```bash',
-    `curl -s ${RAW}/${path}/${id}.txt | sed 's/.*/allow &;/' > /etc/nginx/${id}-allow.conf`,
+    `curl -s ${RAW}/${path}/${id}-merged.txt | sed 's/.*/allow &;/' > /etc/nginx/${id}-allow.conf`,
     '```',
     '',
     '```nginx',
@@ -227,12 +279,14 @@ function providerReadme(p, meta, ranges) {
     '**ufw: allow this provider on port 443**',
     '',
     '```bash',
-    `curl -s ${RAW}/${path}/${id}.txt | while read -r net; do ufw allow from "$net" to any port 443 proto tcp; done`,
+    `curl -s ${RAW}/${path}/${id}-merged.txt | while read -r net; do ufw allow from "$net" to any port 443 proto tcp; done`,
     '```',
     '',
   );
   if (hasServices || hasRegions) {
-    const [key, example] = hasServices ? ['services', services.top[0][0]] : ['regions', regions.top[0][0]];
+    const key = hasServices ? 'services' : 'regions';
+    const values = (hasServices ? services : regions).top.map(([v]) => v);
+    const example = values.find((v) => v !== 'AMAZON') || values[0];
     lines.push(
       `**jq: only one ${key === 'services' ? 'service' : 'region'}**`,
       '',
@@ -251,12 +305,45 @@ function providerReadme(p, meta, ranges) {
   return lines.join('\n');
 }
 
+// ---------------------------------------------------------------- README tables
+
+function readmeBlock(index, byCategory, allMeta) {
+  const out = [
+    '<!-- Generated by scripts/update.mjs. Do not edit by hand. -->',
+    `**${index.length} providers** · **${num(allMeta.counts.ipv4)}** IPv4 and **${num(allMeta.counts.ipv6)}** IPv6 ranges · `
+      + `**${num(allMeta.counts.ipv4_addresses)}** IPv4 addresses · last change **${allMeta.last_changed}**`,
+    '',
+  ];
+  for (const [cat, label] of Object.entries(categories)) {
+    const list = index.filter((m) => m.category === cat);
+    if (!list.length) continue;
+    out.push(`### ${label}`, '', '| Provider | IPv4 | IPv6 | Download | Source | Last changed |', '|---|---:|---:|---|---|---|');
+    for (const m of list) {
+      const d = `providers/${m.provider}`;
+      out.push(`| **[${m.name}](${d}/README.md)** | ${num(m.counts.ipv4)} | ${num(m.counts.ipv6)} | `
+        + `[txt](${d}/${m.provider}.txt) · [merged](${d}/${m.provider}-merged.txt) · [json](${d}/${m.provider}.json) · [csv](${d}/${m.provider}.csv) | `
+        + `[feed](${m.source}) | ${m.last_changed} |`);
+    }
+    out.push('');
+  }
+  out.push('### Combined', '', '| Set | Providers | IPv4 | IPv6 | Download |', '|---|---:|---:|---:|---|');
+  for (const { cat, label, meta } of byCategory) {
+    const d = `categories/${cat}`;
+    out.push(`| **${label}** | ${meta.providers.length} | ${num(meta.counts.ipv4)} | ${num(meta.counts.ipv6)} | `
+      + `[txt](${d}/${cat}.txt) · [merged](${d}/${cat}-merged.txt) · [json](${d}/${cat}.json) · [csv](${d}/${cat}.csv) |`);
+  }
+  out.push(`| **All providers** | ${allMeta.providers.length} | ${num(allMeta.counts.ipv4)} | ${num(allMeta.counts.ipv6)} | `
+    + '[txt](all/all.txt) · [merged](all/all-merged.txt) · [json](all/all.json) · [csv](all/all.csv) |');
+  return out.join('\n');
+}
+
 // ---------------------------------------------------------------- main
 
 async function main() {
   const selected = only ? providers.filter((p) => only.includes(p.id)) : providers;
   if (!selected.length) throw new Error(`No providers match --only ${only}`);
 
+  const changelog = (await readJson(join(ROOT, 'changelog.json'))) || [];
   const results = [];
   let failures = 0;
 
@@ -267,7 +354,9 @@ async function main() {
       const rows = await p.fetch();
       const { ranges, invalid } = buildRanges(rows);
       if (!ranges.length) throw new Error('feed returned no valid ranges');
+      checkShrink(previous?.ranges?.length, ranges.length);
       const changed = !previous || JSON.stringify(previous.ranges) !== JSON.stringify(ranges);
+      if (previous && changed) recordChange(changelog, p.id, diffRanges(previous.ranges, ranges));
       const meta = {
         provider: p.id,
         name: p.name,
@@ -279,7 +368,6 @@ async function main() {
         counts: stats(ranges),
       };
       await writeFiles(dir, p.id, meta, ranges);
-      await write(join(dir, 'README.md'), providerReadme(p, meta, ranges));
       results.push({ p, meta, ranges });
       console.log(`✔ ${p.id.padEnd(14)} ${String(ranges.length).padStart(7)} ranges${invalid ? `  (${invalid} invalid skipped)` : ''}${changed ? '  changed' : ''}`);
     } catch (err) {
@@ -294,7 +382,7 @@ async function main() {
 
   if (failures === selected.length) throw new Error('Every provider failed; nothing was updated.');
 
-  // When running a subset, merge in providers that already have data so `all` stays complete.
+  // When running a subset, merge in providers that already have data so combined sets stay complete.
   if (only) {
     for (const p of providers) {
       if (only.includes(p.id)) continue;
@@ -305,51 +393,63 @@ async function main() {
       }
     }
   }
-  // Keep the order defined in providers.mjs
   const order = providers.map((p) => p.id);
   results.sort((a, b) => order.indexOf(a.meta.provider) - order.indexOf(b.meta.provider));
 
-  // Combined dataset
-  const combined = results.flatMap(({ meta, ranges }) => ranges.map((r) => ({
-    cidr: r.cidr, ip_version: r.ip_version, provider: meta.provider, services: r.services, regions: r.regions,
-  })));
-  combined.sort((a, b) => compareParsed(parseCidr(a.cidr), parseCidr(b.cidr)) || a.provider.localeCompare(b.provider));
-  const lastChanged = results.map((r) => r.meta.last_changed).sort().at(-1);
-  const allCounts = stats(combined);
-  const uniqueCount = (v) => new Set(combined.filter((r) => r.ip_version === v).map((r) => r.cidr)).size;
-  await writeFiles(ALL_DIR, 'all', {
-    provider: 'all', providers: results.map((r) => r.meta.provider), last_changed: lastChanged, counts: allCounts,
-  }, combined, { withProvider: true });
+  // Provider pages (written after the changelog is updated)
+  for (const { p, meta, ranges } of results) {
+    const changes = changelog.filter((e) => e.provider === p.id);
+    await write(join(PROVIDERS_DIR, p.id, 'README.md'), providerReadme(p, meta, ranges, changes));
+  }
 
-  // Index
+  // Combined sets: one per category, and all
+  const combine = (list) => {
+    const rows = list.flatMap(({ meta, ranges }) => ranges.map((r) => ({
+      cidr: r.cidr, ip_version: r.ip_version, provider: meta.provider, services: r.services, regions: r.regions,
+    })));
+    rows.sort((a, b) => compareParsed(parseCidr(a.cidr), parseCidr(b.cidr)) || a.provider.localeCompare(b.provider));
+    return rows;
+  };
+  const writeCombined = async (dir, base, list, extra = {}) => {
+    const rows = combine(list);
+    const meta = {
+      ...extra,
+      providers: list.map((r) => r.meta.provider),
+      last_changed: list.map((r) => r.meta.last_changed).sort().at(-1),
+      counts: stats(rows),
+    };
+    await writeFiles(dir, base, meta, rows, { withProvider: true });
+    return meta;
+  };
+
+  const byCategory = [];
+  for (const [cat, label] of Object.entries(categories)) {
+    const list = results.filter((r) => r.meta.category === cat);
+    if (!list.length) continue;
+    const meta = await writeCombined(join(ROOT, 'categories', cat), cat, list, { category: cat, name: label });
+    byCategory.push({ cat, label, meta });
+  }
+  const allMeta = await writeCombined(join(ROOT, 'all'), 'all', results, { name: 'All providers' });
+
+  // Index, changelog
   const index = results.map(({ meta }) => meta);
   await write(join(ROOT, 'providers.json'), `${JSON.stringify(index, null, 2)}\n`);
+  const trimmed = changelog.slice(0, CHANGELOG_KEEP);
+  await write(join(ROOT, 'changelog.json'), `${JSON.stringify(trimmed, null, 2)}\n`);
+  const names = Object.fromEntries(providers.map((p) => [p.id, p.name]));
+  await write(join(ROOT, 'CHANGELOG.md'), changelogMarkdown(trimmed, names));
 
-  // README table
+  // README
   const readmePath = join(ROOT, 'README.md');
   const readme = await readFile(readmePath, 'utf8');
-  const link = (dir, f) => `[${f.split('.').pop()}](${dir}/${f})`;
-  const rows = index.map((m) => {
-    const dir = `providers/${m.provider}`;
-    return `| **[${m.name}](${dir}/README.md)** | ${m.category} | ${num(m.counts.ipv4)} | ${num(m.counts.ipv6)} | `
-      + `[txt](${dir}/${m.provider}.txt) · [ipv4](${dir}/${m.provider}-ipv4.txt) · [ipv6](${dir}/${m.provider}-ipv6.txt) · ${link(dir, `${m.provider}.json`)} · ${link(dir, `${m.provider}.csv`)} | `
-      + `[feed](${m.source}) | ${m.last_changed} |`;
-  });
-  const table = [
-    '| Provider | Type | IPv4 | IPv6 | Files | Source | Last changed |',
-    '|---|---|---:|---:|---|---|---|',
-    ...rows,
-    `| **All providers** | combined | ${num(uniqueCount(4))} | ${num(uniqueCount(6))} | `
-      + '[txt](all/all.txt) · [ipv4](all/all-ipv4.txt) · [ipv6](all/all-ipv6.txt) · [json](all/all.json) · [csv](all/all.csv) | | '
-      + `${lastChanged} |`,
-  ].join('\n');
   const updated = readme.replace(
     /<!-- PROVIDERS:START -->[\s\S]*?<!-- PROVIDERS:END -->/,
-    `<!-- PROVIDERS:START -->\n<!-- Generated by scripts/update.mjs. Do not edit by hand. -->\n${table}\n<!-- PROVIDERS:END -->`,
+    `<!-- PROVIDERS:START -->\n${readmeBlock(index, byCategory, allMeta)}\n<!-- PROVIDERS:END -->`,
   );
   if (updated !== readme) await writeFile(readmePath, updated);
 
-  console.log(`\n${index.length} providers · ${num(combined.length)} ranges · ${num(allCounts.ipv4_addresses)} IPv4 addresses · ${failures} failed`);
+  console.log(`\n${index.length} providers · ${num(allMeta.counts.ipv4 + allMeta.counts.ipv6)} unique ranges · `
+    + `${num(allMeta.counts.ipv4_addresses)} IPv4 addresses · ${failures} failed`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

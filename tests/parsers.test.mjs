@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parsers } from '../scripts/providers.mjs';
-import { buildRanges, uniqueIPv4Addresses } from '../scripts/update.mjs';
+import { buildRanges, checkShrink, diffRanges, uniqueIPv4Addresses } from '../scripts/update.mjs';
 
 test('aws', () => {
   const rows = parsers.aws({
@@ -15,8 +15,8 @@ test('aws', () => {
   ]);
 });
 
-test('google cloud', () => {
-  const rows = parsers.gcp({
+test('google (cloud.json and goog.json)', () => {
+  const rows = parsers.google({
     prefixes: [
       { ipv4Prefix: '34.1.208.0/20', service: 'Google Cloud', scope: 'africa-south1' },
       { ipv6Prefix: '2600:1900:8000::/44', service: 'Google Cloud', scope: 'us-east1' },
@@ -108,4 +108,56 @@ test('uniqueIPv4Addresses counts overlaps once', () => {
     { cidr: '2001:db8::/32', ip_version: 6 }, // ignored
   ];
   assert.equal(uniqueIPv4Addresses(ranges), 512);
+});
+
+test('ipArray (bunny, quic.cloud)', () => {
+  assert.deepEqual(parsers.ipArray(['89.187.188.227', ' 2400:52e0:1500::714:1 ', 5]).map((r) => r.cidr), ['89.187.188.227', '2400:52e0:1500::714:1']);
+  assert.deepEqual(parsers.ipArray({ not: 'an array' }), []);
+});
+
+test('microsoft 365', () => {
+  const rows = parsers.microsoft365([
+    { id: 1, serviceArea: 'Exchange', serviceAreaDisplayName: 'Exchange Online', ips: ['13.107.6.152/31', '2603:1006::/40'] },
+    { id: 2, serviceArea: 'Common', urls: ['*.example'] },
+  ]);
+  assert.deepEqual(rows, [
+    { cidr: '13.107.6.152/31', service: 'Exchange Online', region: '' },
+    { cidr: '2603:1006::/40', service: 'Exchange Online', region: '' },
+  ]);
+});
+
+test('atlassian', () => {
+  const rows = parsers.atlassian({ items: [{ cidr: '52.82.172.0/22', product: ['jira', 'confluence'], region: ['cn-northwest-1'] }] });
+  assert.deepEqual(rows.map((r) => r.service), ['jira', 'confluence']);
+  assert.equal(rows[0].region, 'cn-northwest-1');
+});
+
+test('datadog', () => {
+  const rows = parsers.datadog({
+    version: 63,
+    modified: '2026-08-12T00:00:00',
+    webhooks: { prefixes_ipv4: ['3.233.144.0/20'], prefixes_ipv6: ['2600:1f18:24e6:b900::/56'] },
+  });
+  assert.deepEqual(rows, [
+    { cidr: '3.233.144.0/20', service: 'webhooks', region: '' },
+    { cidr: '2600:1f18:24e6:b900::/56', service: 'webhooks', region: '' },
+  ]);
+});
+
+test('anyCidrs finds IPs anywhere in JSON (stripe, gcore)', () => {
+  const rows = parsers.anyCidrs({ WEBHOOKS: ['3.18.12.63', '3.130.192.231'], meta: { note: 'hello', v: 2 }, addresses_v6: ['2a03:90c0::/32'] });
+  assert.deepEqual(rows.map((r) => r.cidr), ['3.18.12.63', '3.130.192.231', '2a03:90c0::/32']);
+  assert.equal(rows[0].service, 'WEBHOOKS');
+});
+
+test('checkShrink rejects a sudden drop', () => {
+  assert.doesNotThrow(() => checkShrink(undefined, 5, false));
+  assert.doesNotThrow(() => checkShrink(100, 60, false));
+  assert.throws(() => checkShrink(100, 40, false), /dropped from 100 to 40/);
+  assert.doesNotThrow(() => checkShrink(100, 40, true));
+});
+
+test('diffRanges', () => {
+  const d = diffRanges([{ cidr: '10.0.0.0/8' }, { cidr: '192.0.2.0/24' }], [{ cidr: '10.0.0.0/8' }, { cidr: '198.51.100.0/24' }]);
+  assert.deepEqual(d, { added: ['198.51.100.0/24'], removed: ['192.0.2.0/24'] });
 });

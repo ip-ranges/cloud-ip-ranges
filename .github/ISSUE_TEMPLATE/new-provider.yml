@@ -1,0 +1,47 @@
+name: ➕ Request a provider
+description: Ask for a cloud, CDN, hosting or SaaS provider that publishes its own IP list
+title: 'Provider: '
+labels: ['new provider']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We only add providers that **publish their own IP list** at a stable URL (JSON, CSV, geofeed or text).
+        Ranges guessed from ASNs or collected by third parties can't be added.
+  - type: input
+    id: name
+    attributes:
+      label: Provider name
+      placeholder: Example Cloud
+    validations:
+      required: true
+  - type: input
+    id: feed
+    attributes:
+      label: Official feed URL
+      description: The machine-readable list itself.
+      placeholder: https://example.com/ip-ranges.json
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Page that documents the feed
+      placeholder: https://example.com/docs/ip-ranges
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Cloud platform
+        - CDN & edge
+        - Hosting & VPS
+        - SaaS & services
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What do you use these ranges for?
+      description: Optional, but helps us describe the provider well.

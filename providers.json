@@ -28,6 +28,48 @@
     }
   },
   {
+    "provider": "bunny",
+    "name": "Bunny.net",
+    "category": "cdn",
+    "website": "https://bunny.net",
+    "source": "https://bunnycdn.com/api/system/edgeserverlist",
+    "docs": "https://support.bunny.net/hc/en-us/articles/115003578911-How-to-detect-when-BunnyCDN-PoP-servers-are-accessing-your-backend",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 607,
+      "ipv6": 350,
+      "ipv4_addresses": 607
+    }
+  },
+  {
+    "provider": "cachefly",
+    "name": "CacheFly",
+    "category": "cdn",
+    "website": "https://www.cachefly.com",
+    "source": "https://cachefly.cachefly.net/ips/cdn.txt",
+    "docs": "https://cachefly.cachefly.net/ips/cdn.txt",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 10,
+      "ipv6": 0,
+      "ipv4_addresses": 3082
+    }
+  },
+  {
+    "provider": "quic-cloud",
+    "name": "QUIC.cloud",
+    "category": "cdn",
+    "website": "https://www.quic.cloud",
+    "source": "https://www.quic.cloud/ips?json",
+    "docs": "https://docs.quic.cloud/",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 151,
+      "ipv6": 0,
+      "ipv4_addresses": 151
+    }
+  },
+  {
     "provider": "linode",
     "name": "Linode (Akamai Cloud)",
     "category": "hosting",
@@ -53,6 +95,62 @@
       "ipv4": 444,
       "ipv6": 52,
       "ipv4_addresses": 1054464
+    }
+  },
+  {
+    "provider": "microsoft-365",
+    "name": "Microsoft 365",
+    "category": "saas",
+    "website": "https://www.microsoft.com/microsoft-365",
+    "source": "https://endpoints.office.com/endpoints/worldwide",
+    "docs": "https://learn.microsoft.com/en-us/microsoft-365/enterprise/microsoft-365-ip-web-service",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 33,
+      "ipv6": 59,
+      "ipv4_addresses": 2510861
+    }
+  },
+  {
+    "provider": "atlassian",
+    "name": "Atlassian",
+    "category": "saas",
+    "website": "https://www.atlassian.com",
+    "source": "https://ip-ranges.atlassian.com/",
+    "docs": "https://support.atlassian.com/organization-administration/docs/ip-addresses-and-domains-for-atlassian-cloud-products/",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 115,
+      "ipv6": 60,
+      "ipv4_addresses": 77619
+    }
+  },
+  {
+    "provider": "datadog",
+    "name": "Datadog",
+    "category": "saas",
+    "website": "https://www.datadoghq.com",
+    "source": "https://ip-ranges.datadoghq.com/",
+    "docs": "https://docs.datadoghq.com/api/latest/ip-ranges/",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 146,
+      "ipv6": 2,
+      "ipv4_addresses": 5594
+    }
+  },
+  {
+    "provider": "telegram",
+    "name": "Telegram",
+    "category": "saas",
+    "website": "https://telegram.org",
+    "source": "https://core.telegram.org/resources/cidr.txt",
+    "docs": "https://core.telegram.org/resources/cidr.txt",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 9,
+      "ipv6": 5,
+      "ipv4_addresses": 11008
     }
   }
 ]
