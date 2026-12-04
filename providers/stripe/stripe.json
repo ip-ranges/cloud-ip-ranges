@@ -1,0 +1,31 @@
+{
+  "provider": "stripe",
+  "name": "Stripe",
+  "category": "saas",
+  "website": "https://stripe.com",
+  "source": "https://stripe.com/files/ips/ips_webhooks.json",
+  "docs": "https://docs.stripe.com/ips",
+  "last_changed": "2026-12-04",
+  "counts": {
+    "ipv4": 15,
+    "ipv6": 0,
+    "ipv4_addresses": 15
+  },
+  "ranges": [
+    {"cidr":"3.18.12.63/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"3.69.109.8/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"3.120.168.93/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"3.130.192.231/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"13.235.14.237/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"13.235.122.149/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"18.211.135.69/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"35.154.171.200/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"35.157.207.129/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"52.15.183.38/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"54.88.130.119/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"54.88.130.237/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"54.187.174.169/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"54.187.205.235/32","ip_version":4,"services":["webhooks"],"regions":[]},
+    {"cidr":"54.187.216.72/32","ip_version":4,"services":["webhooks"],"regions":[]}
+  ]
+}

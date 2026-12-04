@@ -15,6 +15,51 @@
     "last_checked": "2026-12-04"
   },
   {
+    "provider": "google-cloud",
+    "name": "Google Cloud",
+    "category": "cloud",
+    "website": "https://cloud.google.com",
+    "source": "https://www.gstatic.com/ipranges/cloud.json",
+    "docs": "https://cloud.google.com/compute/docs/faq#find_ip_range",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 1058,
+      "ipv6": 95,
+      "ipv4_addresses": 19385984
+    },
+    "last_checked": "2026-12-04"
+  },
+  {
+    "provider": "oracle",
+    "name": "Oracle Cloud Infrastructure",
+    "category": "cloud",
+    "website": "https://www.oracle.com/cloud/",
+    "source": "https://docs.oracle.com/en-us/iaas/tools/public_ip_ranges.json",
+    "docs": "https://docs.oracle.com/en-us/iaas/Content/General/Concepts/addressranges.htm",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 1121,
+      "ipv6": 0,
+      "ipv4_addresses": 4589578
+    },
+    "last_checked": "2026-12-04"
+  },
+  {
+    "provider": "cloudflare",
+    "name": "Cloudflare",
+    "category": "cdn",
+    "website": "https://www.cloudflare.com",
+    "source": "https://www.cloudflare.com/ips/",
+    "docs": "https://www.cloudflare.com/ips/",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 15,
+      "ipv6": 7,
+      "ipv4_addresses": 1524736
+    },
+    "last_checked": "2026-12-04"
+  },
+  {
     "provider": "fastly",
     "name": "Fastly",
     "category": "cdn",
@@ -41,6 +86,21 @@
       "ipv4": 607,
       "ipv6": 350,
       "ipv4_addresses": 607
+    },
+    "last_checked": "2026-12-04"
+  },
+  {
+    "provider": "gcore",
+    "name": "Gcore",
+    "category": "cdn",
+    "website": "https://gcore.com",
+    "source": "https://api.gcore.com/cdn/public-ip-list",
+    "docs": "https://api.gcore.com/docs/cdn",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 972,
+      "ipv6": 831,
+      "ipv4_addresses": 972
     },
     "last_checked": "2026-12-04"
   },
@@ -75,6 +135,21 @@
     "last_checked": "2026-12-04"
   },
   {
+    "provider": "digitalocean",
+    "name": "DigitalOcean",
+    "category": "hosting",
+    "website": "https://www.digitalocean.com",
+    "source": "https://digitalocean.com/geo/google.csv",
+    "docs": "https://docs.digitalocean.com/products/networking/",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 1096,
+      "ipv6": 149,
+      "ipv4_addresses": 3160832
+    },
+    "last_checked": "2026-12-04"
+  },
+  {
     "provider": "linode",
     "name": "Linode (Akamai Cloud)",
     "category": "hosting",
@@ -105,6 +180,21 @@
     "last_checked": "2026-12-04"
   },
   {
+    "provider": "google",
+    "name": "Google (all services)",
+    "category": "saas",
+    "website": "https://www.google.com",
+    "source": "https://www.gstatic.com/ipranges/goog.json",
+    "docs": "https://support.google.com/a/answer/10026322",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 132,
+      "ipv6": 16,
+      "ipv4_addresses": 24235776
+    },
+    "last_checked": "2026-12-04"
+  },
+  {
     "provider": "microsoft-365",
     "name": "Microsoft 365",
     "category": "saas",
@@ -116,6 +206,21 @@
       "ipv4": 33,
       "ipv6": 59,
       "ipv4_addresses": 2510861
+    },
+    "last_checked": "2026-12-04"
+  },
+  {
+    "provider": "github",
+    "name": "GitHub",
+    "category": "saas",
+    "website": "https://github.com",
+    "source": "https://api.github.com/meta",
+    "docs": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-githubs-ip-addresses",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 6012,
+      "ipv6": 2734,
+      "ipv4_addresses": 28660664
     },
     "last_checked": "2026-12-04"
   },
@@ -146,6 +251,21 @@
       "ipv4": 146,
       "ipv6": 2,
       "ipv4_addresses": 5594
+    },
+    "last_checked": "2026-12-04"
+  },
+  {
+    "provider": "stripe",
+    "name": "Stripe",
+    "category": "saas",
+    "website": "https://stripe.com",
+    "source": "https://stripe.com/files/ips/ips_webhooks.json",
+    "docs": "https://docs.stripe.com/ips",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 15,
+      "ipv6": 0,
+      "ipv4_addresses": 15
     },
     "last_checked": "2026-12-04"
   },
