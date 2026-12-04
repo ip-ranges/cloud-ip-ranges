@@ -5,7 +5,7 @@
 //   node scripts/lookup.mjs --json 104.16.0.1
 //   cat ips.txt | node scripts/lookup.mjs
 //
-// Reads data/all/ranges.json. No dependencies.
+// Reads all/all.json. No dependencies.
 
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -14,7 +14,7 @@ import { contains, parseCidr, parseIp } from './cidr.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-export async function loadRanges(path = join(ROOT, 'data', 'all', 'ranges.json')) {
+export async function loadRanges(path = join(ROOT, 'all', 'all.json')) {
   const data = JSON.parse(await readFile(path, 'utf8'));
   return data.ranges.map((r) => ({ ...r, parsed: parseCidr(r.cidr) }));
 }

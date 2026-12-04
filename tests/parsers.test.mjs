@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parsers } from '../scripts/providers.mjs';
-import { buildRanges } from '../scripts/update.mjs';
+import { buildRanges, uniqueIPv4Addresses } from '../scripts/update.mjs';
 
 test('aws', () => {
   const rows = parsers.aws({
@@ -87,4 +87,25 @@ test('buildRanges validates, merges duplicates and sorts', () => {
   assert.deepEqual(ranges.map((r) => r.cidr), ['3.0.0.0/15', '3.5.140.0/22', '2600:1f14::/35']);
   assert.deepEqual(ranges[1].services, ['AMAZON', 'S3']);
   assert.deepEqual(ranges[1].regions, ['ap-northeast-2']);
+});
+
+test('vultr geofeed json', () => {
+  const rows = parsers.vultr({ subnets: [
+    { ip_prefix: '45.32.0.0/21', alpha2code: 'JP', region: 'JP-13', city: 'Tokyo' },
+    { ip_prefix: '2001:19f0::/38', alpha2code: 'US', region: '', city: '' },
+  ] });
+  assert.deepEqual(rows, [
+    { cidr: '45.32.0.0/21', service: '', region: 'JP-13' },
+    { cidr: '2001:19f0::/38', service: '', region: 'US' },
+  ]);
+});
+
+test('uniqueIPv4Addresses counts overlaps once', () => {
+  const ranges = [
+    { cidr: '10.0.0.0/24', ip_version: 4 },
+    { cidr: '10.0.0.128/25', ip_version: 4 }, // inside the /24
+    { cidr: '10.0.1.0/24', ip_version: 4 },   // adjacent
+    { cidr: '2001:db8::/32', ip_version: 6 }, // ignored
+  ];
+  assert.equal(uniqueIPv4Addresses(ranges), 512);
 });

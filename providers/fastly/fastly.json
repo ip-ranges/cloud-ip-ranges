@@ -1,0 +1,40 @@
+{
+  "provider": "fastly",
+  "name": "Fastly",
+  "category": "cdn",
+  "website": "https://www.fastly.com",
+  "source": "https://api.fastly.com/public-ip-list",
+  "docs": "https://www.fastly.com/documentation/reference/api/utils/public-ip-list/",
+  "last_changed": "2026-12-04",
+  "counts": {
+    "ipv4": 21,
+    "ipv6": 3,
+    "ipv4_addresses": 353280
+  },
+  "ranges": [
+    {"cidr":"23.235.32.0/20","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"43.249.72.0/22","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"90.98.0.0/17","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"90.98.128.0/18","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"103.244.50.0/24","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"103.245.222.0/23","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"103.245.224.0/24","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"104.156.80.0/20","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"140.248.64.0/18","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"140.248.128.0/17","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"146.75.0.0/17","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"151.101.0.0/16","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"157.52.64.0/18","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"167.82.0.0/17","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"167.82.128.0/20","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"167.82.160.0/20","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"167.82.224.0/20","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"172.111.64.0/18","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"185.31.16.0/22","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"199.27.72.0/21","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"199.232.0.0/16","ip_version":4,"services":[],"regions":[]},
+    {"cidr":"2a04:4e40::/32","ip_version":6,"services":[],"regions":[]},
+    {"cidr":"2a04:4e42::/31","ip_version":6,"services":[],"regions":[]},
+    {"cidr":"2a04:4e44::/32","ip_version":6,"services":[],"regions":[]}
+  ]
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "provider": "aws",
+    "name": "Amazon Web Services",
+    "category": "cloud",
+    "website": "https://aws.amazon.com",
+    "source": "https://ip-ranges.amazonaws.com/ip-ranges.json",
+    "docs": "https://docs.aws.amazon.com/vpc/latest/userguide/aws-ip-ranges.html",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 8007,
+      "ipv6": 3538,
+      "ipv4_addresses": 102113963
+    }
+  },
+  {
+    "provider": "fastly",
+    "name": "Fastly",
+    "category": "cdn",
+    "website": "https://www.fastly.com",
+    "source": "https://api.fastly.com/public-ip-list",
+    "docs": "https://www.fastly.com/documentation/reference/api/utils/public-ip-list/",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 21,
+      "ipv6": 3,
+      "ipv4_addresses": 353280
+    }
+  },
+  {
+    "provider": "linode",
+    "name": "Linode (Akamai Cloud)",
+    "category": "hosting",
+    "website": "https://www.linode.com",
+    "source": "https://geoip.linode.com/",
+    "docs": "https://www.linode.com/docs/",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 5413,
+      "ipv6": 98,
+      "ipv4_addresses": 1393664
+    }
+  },
+  {
+    "provider": "vultr",
+    "name": "Vultr",
+    "category": "hosting",
+    "website": "https://www.vultr.com",
+    "source": "https://geofeed.constant.com/?json",
+    "docs": "https://geofeed.constant.com/",
+    "last_changed": "2026-12-04",
+    "counts": {
+      "ipv4": 444,
+      "ipv6": 52,
+      "ipv4_addresses": 1054464
+    }
+  }
+]
